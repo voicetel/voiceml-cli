@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 ### Dependencies
-- Update the VoiceML Go SDK to v0.9.11, targeting canonical OpenAPI 0.9.11.
+- Update the VoiceML Go SDK to v0.9.13, targeting canonical OpenAPI 0.9.13.
 
 ## [0.2.1] - 2026-10-18
 
