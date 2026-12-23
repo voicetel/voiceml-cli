@@ -1,9 +1,19 @@
 # Changelog
 
-## [Unreleased]
+## [0.7.0] - 2026-12-23
 
-### Dependencies
-- Update the VoiceML Go SDK to v0.9.16, targeting canonical OpenAPI 0.9.16.
+### Changed
+- Update the VoiceML Go SDK to v0.9.18, targeting canonical OpenAPI 0.9.18.
+- Advance the CLI release line above the historical pre-rename v0.6.6 tag.
+
+### Fixed
+- `go install github.com/voicetel/voiceml-cli@latest` now selects the current
+  CLI release instead of the stale v0.6.6 module version.
+- Retract the historical v0.6.3, v0.6.4, and v0.6.6 releases so module-aware
+  installs use v0.7.0 or later.
+- Persist configuration through an explicit field allowlist instead of
+  serializing the complete runtime struct, and enforce private directory
+  permissions through the open directory descriptor.
 
 ## [0.2.1] - 2026-10-18
 
@@ -42,9 +52,7 @@
   corrected (VoiceML issues its own credentials; Twilio-issued
   credentials do not work).
 
-### Pending release action (not fixable in-repo)
-- `go install github.com/voicetel/voiceml-cli@latest` currently resolves
-  to the stale v0.6.6 tag because pre-rename tags outrank the v0.2.x
-  line. The next release must be a version above v0.6.6 (with retractions
-  for v0.6.3/v0.6.4/v0.6.6) to reclaim `@latest`; until then, install
-  via `make install` or a release binary.
+### Release note
+- At this release, `go install github.com/voicetel/voiceml-cli@latest` resolved
+  to the stale v0.6.6 tag because the pre-rename tags outranked the v0.2.x line.
+  This was resolved in v0.7.0.

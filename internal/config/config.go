@@ -21,10 +21,19 @@ import (
 // dependency-free.
 const DefaultBaseURL = "https://voiceml.voicetel.com"
 
-// Config is the persisted shape.
+// Config is the runtime configuration. SaveTo persists an explicit allowlist of
+// fields rather than serializing this whole struct.
 type Config struct {
 	AccountSid string `toml:"account_sid,omitempty"`
 	APIKey     string `toml:"api_key,omitempty"`
+	BaseURL    string `toml:"base_url,omitempty"`
+}
+
+// persistedSettings contains the non-secret half of the on-disk allowlist. The
+// API key is appended explicitly only to the 0600 credential file, so adding a
+// field to Config cannot accidentally serialize it into a future config dump.
+type persistedSettings struct {
+	AccountSid string `toml:"account_sid,omitempty"`
 	BaseURL    string `toml:"base_url,omitempty"`
 }
 
@@ -126,9 +135,16 @@ func SaveTo(path string, c *Config) error {
 	if err := regularFile(root, filepath.Base(path)); err != nil && !os.IsNotExist(err) {
 		return err
 	}
-	data, err := toml.Marshal(c)
+	data, err := toml.Marshal(persistedSettings{AccountSid: c.AccountSid, BaseURL: c.BaseURL})
 	if err != nil {
-		return fmt.Errorf("config: marshal: %w", err)
+		return fmt.Errorf("config: marshal settings: %w", err)
+	}
+	if c.APIKey != "" {
+		keyData, err := toml.Marshal(map[string]string{"api_key": c.APIKey})
+		if err != nil {
+			return fmt.Errorf("config: marshal credentials: %w", err)
+		}
+		data = append(data, keyData...)
 	}
 	tmp, err := os.CreateTemp(dir, ".config-*.toml.tmp")
 	if err != nil {
@@ -200,7 +216,7 @@ func privateDir(dir string, create bool) (*os.Root, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := root.Chmod(".", 0o700); err != nil {
+	if err := chmodPrivateDirectory(root); err != nil {
 		_ = root.Close()
 		return nil, err
 	}

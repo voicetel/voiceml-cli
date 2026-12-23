@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 )
 
@@ -46,6 +47,26 @@ func TestSaveAndLoadRoundTrip(t *testing.T) {
 	}
 	if mode := st.Mode().Perm(); mode != 0o600 {
 		t.Errorf("mode = %o, want 0600", mode)
+	}
+}
+
+func TestSaveToTightensDirectoryPermissions(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows permission bits differ")
+	}
+	dir := filepath.Join(t.TempDir(), "private")
+	if err := os.Mkdir(dir, 0o755); err != nil {
+		t.Fatalf("mkdir: %v", err)
+	}
+	if err := SaveTo(filepath.Join(dir, "config.toml"), &Config{BaseURL: DefaultBaseURL}); err != nil {
+		t.Fatalf("save: %v", err)
+	}
+	st, err := os.Stat(dir)
+	if err != nil {
+		t.Fatalf("stat: %v", err)
+	}
+	if mode := st.Mode().Perm(); mode != 0o700 {
+		t.Errorf("directory mode = %o, want 0700", mode)
 	}
 }
 
