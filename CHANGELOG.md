@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.7.1] - 2026-12-27
+
+### Changed
+
+- Update the VoiceML Go SDK to v0.9.22, targeting canonical OpenAPI 0.9.22.
+
 ## [0.7.0] - 2026-12-23
 
 ### Changed
